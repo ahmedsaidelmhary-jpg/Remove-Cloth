@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>DeepRemover Pro - إزالة الملابس بالذكاء الاصطناعي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glow {
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+        }
+        
+        .upload-area {
+            transition: all 0.3s ease;
+            border: 2px dashed rgba(168, 85, 247, 0.3);
+        }
+        
+        .upload-area:hover {
+            border-color: #a855f7;
+            background: rgba(168, 85, 247, 0.05);
+            transform: scale(0.98);
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(168, 85, 247, 0.3);
+            border-top: 3px solid #a855f7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result-card {
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .btn-glow:hover {
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+        
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #a855f7;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c084fc;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- شريط التنبيه العلوي -->
+    <div class="bg-purple-600/20 border-b border-purple-500/30 py-2 text-center text-sm">
+        <span class="text-purple-300">⚡ نظام غير محدود | مجاني بالكامل | جودة عالية</span>
+    </div>
+
+    <div class="container mx-auto px-4 py-8 max-w-5xl">
+        <!-- الهيدر -->
+        <div class="text-center mb-12">
+            <h1 class="text-5xl md:text-6xl font-extrabold mb-4 bg-gradient-to-r from-purple-400 via-pink-500 to-purple-600 bg-clip-text text-transparent">
+                DeepRemover Pro
+            </h1>
+            <p class="text-gray-400 text-lg mb-2">إزالة الملابس من الصور بدقة عالية باستخدام الذكاء الاصطناعي</p>
+            <div class="flex justify-center gap-4 mt-4">
+                <span class="px-3 py-1 bg-purple-500/20 rounded-full text-xs text-purple-300">🚀 غير محدود</span>
+                <span class="px-3 py-1 bg-purple-500/20 rounded-full text-xs text-purple-300">🎯 دقة 4K</span>
+                <span class="px-3 py-1 bg-purple-500/20 rounded-full text-xs text-purple-300">⚡ معالجة سريعة</span>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- منطقة الرفع على اليسار (أو أعلى في الشاشات الصغيرة) -->
+            <div class="space-y-6">
+                <div class="glass-effect rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                        <span>📸</span> رفع الصورة
+                    </h2>
+                    
+                    <div id="uploadArea" class="upload-area rounded-xl p-8 text-center cursor-pointer transition-all">
+                        <input type="file" id="imageInput" accept="image/jpeg,image/png,image/jpg" class="hidden">
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="w-20 h-20 rounded-full bg-purple-500/20 flex items-center justify-center">
+                                <svg class="w-10 h-10 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-lg font-semibold">اضغط لرفع صورة</p>
+                                <p class="text-gray-500 text-sm mt-1">JPG, PNG · حتى 20MB</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- معاينة الصورة المرفوعة -->
+                    <div id="previewContainer" class="hidden mt-6">
+                        <div class="relative rounded-xl overflow-hidden border border-purple-500/30">
+                            <img id="previewImage" class="w-full h-auto" alt="Preview">
+                            <button id="removeImage" class="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 rounded-full p-2 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <button id="processBtn" class="w-full mt-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-3 px-6 rounded-xl transition-all btn-glow">
+                            🚀 إزالة الملابس الآن
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- معلومات إضافية -->
+                <div class="glass-effect rounded-2xl p-6">
+                    <h3 class="font-bold mb-3 flex items-center gap-2">
+                        <span>💡</span> نصائح للحصول على أفضل نتيجة
+                    </h3>
+                    <ul class="text-gray-400 text-sm space-y-2">
+                        <li class="flex items-start gap-2">✓ <span>صور واضحة بإضاءة جيدة</span></li>
+                        <li class="flex items-start gap-2">✓ <span>الشخص في وضع مستقيم</span></li>
+                        <li class="flex items-start gap-2">✓ <span>خلفية بسيطة إن أمكن</span></li>
+                        <li class="flex items-start gap-2">✓ <span>جودة الصورة الأصلية تؤثر على النتيجة</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- منطقة النتيجة على اليمين -->
+            <div class="glass-effect rounded-2xl p-6">
+                <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                    <span>✨</span> النتيجة
+                </h2>
+                
+                <div id="loadingState" class="hidden flex flex-col items-center justify-center py-12">
+                    <div class="loading-spinner"></div>
+                    <p class="mt-4 text-gray-400">جاري معالجة الصورة...</p>
+                    <p class="text-xs text-gray-500 mt-2">النموذج يعمل بالذكاء الاصطناعي</p>
+                </div>
+                
+                <div id="resultState" class="hidden">
+                    <div class="relative rounded-xl overflow-hidden border border-purple-500/30">
+                        <img id="resultImage" class="w-full h-auto" alt="Result">
+                    </div>
+                    <div class="flex gap-3 mt-4">
+                        <button id="downloadBtn" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                            📥 تحميل الصورة
+                        </button>
+                        <button id="newImageBtn" class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                            🔄 صورة جديدة
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="emptyState" class="flex flex-col items-center justify-center py-16 text-center">
+                    <div class="w-24 h-24 rounded-full bg-purple-500/10 flex items-center justify-center mb-4">
+                        <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-gray-500">قم برفع صورة لرؤية النتيجة هنا</p>
+                    <p class="text-gray-600 text-sm mt-2">النتيجة تظهر تلقائياً بعد المعالجة</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- تذييل الصفحة -->
+        <div class="mt-12 text-center text-gray-500 text-sm border-t border-gray-800 pt-6">
+            <p>DeepRemover Pro - تقنية الذكاء الاصطناعي المتقدمة | معالجة غير محدودة</p>
+            <p class="text-xs mt-2 text-gray-600">يتم معالجة الصور محلياً | لا يتم تخزين أي صور</p>
+        </div>
+    </div>
+
+    <script>
+        // عناصر DOM
+        const uploadArea = document.getElementById('uploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const removeImageBtn = document.getElementById('removeImage');
+        const processBtn = document.getElementById('processBtn');
+        const loadingState = document.getElementById('loadingState');
+        const resultState = document.getElementById('resultState');
+        const emptyState = document.getElementById('emptyState');
+        const resultImage = document.getElementById('resultImage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const newImageBtn = document.getElementById('newImageBtn');
+        
+        let currentImageFile = null;
+        let currentResultUrl = null;
+        
+        // فتح نافذة اختيار الملف عند الضغط على منطقة الرفع
+        uploadArea.addEventListener('click', () => {
+            imageInput.click();
+        });
+        
+        // معالجة اختيار الصورة
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file && (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/jpg')) {
+                currentImageFile = file;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    previewImage.src = event.target.result;
+                    previewContainer.classList.remove('hidden');
+                    uploadArea.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                    resultState.classList.add('hidden');
+                    loadingState.classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('الرجاء اختيار صورة بصيغة JPG أو PNG');
+            }
+        });
+        
+        // إزالة الصورة المرفوعة
+        removeImageBtn.addEventListener('click', () => {
+            resetToUpload();
+        });
+        
+        // معالجة الصورة (إزالة الملابس)
+        processBtn.addEventListener('click', async () => {
+            if (!currentImageFile) {
+                alert('الرجاء اختيار صورة أولاً');
+                return;
+            }
+            
+            // إظهار حالة التحميل
+            loadingState.classList.remove('hidden');
+            resultState.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            
+            const formData = new FormData();
+            formData.append('image', currentImageFile);
+            
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentResultUrl = data.result_url;
+                    resultImage.src = currentResultUrl;
+                    loadingState.classList.add('hidden');
+                    resultState.classList.remove('hidden');
+                    emptyState.classList.add('hidden');
+                } else {
+                    throw new Error(data.error || 'حدث خطأ أثناء المعالجة');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('حدث خطأ: ' + error.message + '\nتأكد من تشغيل الخادم بشكل صحيح');
+                loadingState.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            }
+        });
+        
+        // تحميل النتيجة
+        downloadBtn.addEventListener('click', () => {
+            if (currentResultUrl) {
+                const a = document.createElement('a');
+                a.href = currentResultUrl;
+                a.download = 'deepremover_result.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+        });
+        
+        // صورة جديدة (العودة لرفع صورة جديدة)
+        newImageBtn.addEventListener('click', () => {
+            resetToUpload();
+        });
+        
+        function resetToUpload() {
+            currentImageFile = null;
+            currentResultUrl = null;
+            imageInput.value = '';
+            previewImage.src = '';
+            previewContainer.classList.add('hidden');
+            uploadArea.classList.remove('hidden');
+            resultState.classList.add('hidden');
+            loadingState.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+        }
+        
+        // دعم السحب والإفلات (Drag and Drop)
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#a855f7';
+            uploadArea.style.background = 'rgba(168, 85, 247, 0.05)';
+        });
+        
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(168, 85, 247, 0.3)';
+            uploadArea.style.background = 'transparent';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(168, 85, 247, 0.3)';
+            uploadArea.style.background = 'transparent';
+            
+            const file = e.dataTransfer.files[0];
+            if (file && (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/jpg')) {
+                currentImageFile = file;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    previewImage.src = event.target.result;
+                    previewContainer.classList.remove('hidden');
+                    uploadArea.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                    resultState.classList.add('hidden');
+                    loadingState.classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('الرجاء إسقاط صورة بصيغة JPG أو PNG');
+            }
+        });
+    </script>
+</body>
+</html>
